@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>KOMI LOCAL | Boutique Authentique - Niamey</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #0A3B1A 0%, #1A5F2E 100%);
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Animation fond vert */
+    @keyframes slowDrift {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 100% 100%; }
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 30% 50%, rgba(100,220,80,0.12) 0%, rgba(30,90,25,0.35) 100%);
+      pointer-events: none;
+      z-index: 0;
+      animation: slowDrift 25s ease infinite alternate;
+    }
+    body::after {
+      content: '🌿🍃🌱';
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      font-size: 140px;
+      color: rgba(100,200,70,0.03);
+      pointer-events: none;
+      white-space: pre;
+      letter-spacing: 40px;
+      text-align: center;
+      z-index: 0;
+    }
+
+    /* Header */
+    .header {
+      position: relative;
+      z-index: 20;
+      background: rgba(8, 35, 14, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid #A5F06A;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #E9FF70, #A5F06A);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .logo span {
+      font-size: 0.7rem;
+      background: #A5F06A;
+      color: #0A2E12;
+      padding: 0.2rem 0.8rem;
+      border-radius: 60px;
+      font-weight: 800;
+      margin-left: 0.5rem;
+    }
+    .cart-icon {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      padding: 0.6rem 1.2rem;
+      border-radius: 80px;
+      cursor: pointer;
+      border: 1px solid #A5F06A;
+      color: #E9FF70;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      transition: all 0.3s;
+    }
+    .cart-icon:hover {
+      transform: scale(1.03);
+      border-color: #E9FF70;
+      background: rgba(0,0,0,0.7);
+    }
+    .cart-count {
+      background: #D95103;
+      color: white;
+      border-radius: 40px;
+      padding: 0.1rem 0.6rem;
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+    .cart-preview {
+      font-weight: 700;
+    }
+
+    /* Hero section */
+    .hero {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2rem 1rem 1rem;
+      color: #E9FF70;
+    }
+    .hero h2 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .hero p {
+      font-size: 1.1rem;
+      color: #D4F0B0;
+      margin-top: 0.5rem;
+    }
+    .contact-badge {
+      display: inline-flex;
+      background: rgba(165, 240, 106, 0.2);
+      backdrop-filter: blur(4px);
+      border-radius: 60px;
+      padding: 0.4rem 1.2rem;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      gap: 12px;
+    }
+
+    /* Catégories */
+    .categories-section {
+      position: relative;
+      z-index: 10;
+      max-width: 1400px;
+      margin: 1rem auto 0;
+      padding: 0 2rem;
+    }
+    .categories-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+    .cat-btn {
+      background: rgba(255, 255, 245, 0.15);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(165, 240, 106, 0.5);
+      padding: 0.6rem 1.5rem;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: #E9FF70;
+    }
+    .cat-btn i {
+      margin-right: 8px;
+    }
+    .cat-btn:hover {
+      background: rgba(165, 240, 106, 0.3);
+      border-color: #A5F06A;
+      transform: translateY(-2px);
+    }
+    .cat-btn.active {
+      background: #D95103;
+      border-color: #D95103;
+      color: white;
+      box-shadow: 0 4px 15px rgba(217, 81, 3, 0.3);
+    }
+
+    /* Grille produits */
+    .products-section {
+      position: relative;
+      z-index: 10;
+      max-width: 1400px;
+      margin: 1.5rem auto;
+      padding: 0 2rem;
+    }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+    .product-card {
+      background: rgba(255, 255, 245, 0.98);
+      backdrop-filter: blur(2px);
+      border-radius: 32px;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+      box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.25);
+      border: 1px solid #A5F06A;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.4);
+      border-color: #E9FF70;
+    }
+    .product-img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      transition: transform 0.5s;
+    }
+    .product-card:hover .product-img {
+      transform: scale(1.05);
+    }
+    .product-info {
+      padding: 1.2rem;
+      background: white;
+    }
+    .product-title {
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #1A5F2E;
+    }
+    .product-price {
+      color: #D95103;
+      font-weight: 800;
+      font-size: 1.4rem;
+      margin: 0.5rem 0;
+    }
+    .product-desc {
+      font-size: 0.75rem;
+      color: #5a6e4a;
+      margin-bottom: 0.8rem;
+    }
+    .product-cat-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      background: #CDE5B0;
+      padding: 0.2rem 0.6rem;
+      border-radius: 40px;
+      margin-bottom: 0.5rem;
+      color: #1A5F2E;
+      font-weight: 600;
+    }
+    .add-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #1A5F2E, #0E4A20);
+      border: none;
+      padding: 0.7rem;
+      border-radius: 60px;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .add-btn:hover {
+      background: linear-gradient(135deg, #D95103, #F5A623);
+      gap: 14px;
+    }
+
+    /* Overlay plein écran image */
+    .fullscreen-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(5, 20, 8, 0.98);
+      backdrop-filter: blur(25px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: all 0.5s ease;
+      cursor: pointer;
+    }
+    .fullscreen-overlay.open {
+      visibility: visible;
+      opacity: 1;
+    }
+    .fullscreen-img {
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 32px;
+      border: 4px solid #A5F06A;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      transform: scale(0.9);
+      transition: transform 0.4s ease;
+    }
+    .fullscreen-overlay.open .fullscreen-img {
+      transform: scale(1);
+    }
+    .close-fullscreen {
+      position: absolute;
+      top: 30px;
+      right: 40px;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      border: none;
+      font-size: 2rem;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 2001;
+      transition: 0.2s;
+    }
+    .close-fullscreen:hover {
+      background: #D95103;
+      transform: scale(1.1);
+    }
+
+    /* Panier */
+    .cart-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      z-index: 800;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.25s;
+    }
+    .cart-overlay.open {
+      visibility: visible;
+      opacity: 1;
+    }
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      background: #FFF9EF;
+      z-index: 801;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .cart-overlay.open .cart-drawer {
+      transform: translateX(0);
+    }
+    .cart-header {
+      background: #0A3B18;
+      color: #E9FF70;
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cart-header h2 {
+      font-size: 1.3rem;
+    }
+    .close-cart {
+      background: none;
+      border: none;
+      color: #E9FF70;
+      font-size: 1.8rem;
+      cursor: pointer;
+    }
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+    }
+    .cart-item {
+      display: flex;
+      gap: 0.8rem;
+      background: #FFF2DF;
+      border-radius: 24px;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+    .cart-item-img {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      object-fit: cover;
+    }
+    .cart-item-details {
+      flex: 1;
+    }
+    .cart-item-title {
+      font-weight: 800;
+    }
+    .qty-control {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .qty-btn {
+      background: #CDE5B0;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 30px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .remove-item {
+      background: none;
+      border: none;
+      color: #e74c3c;
+      cursor: pointer;
+    }
+    .checkout-form {
+      padding: 1rem;
+      border-top: 2px solid #CDE5B0;
+      background: white;
+    }
+    .checkout-form input, .checkout-form textarea {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      margin: 0.5rem 0;
+      border-radius: 60px;
+      border: 1px solid #c5d8b0;
+      background: #fefef8;
+    }
+    .checkout-form textarea {
+      border-radius: 24px;
+      resize: vertical;
+    }
+    .whatsapp-btn {
+      background: #25D366;
+      width: 100%;
+      padding: 0.9rem;
+      border-radius: 60px;
+      font-weight: 800;
+      color: white;
+      border: none;
+      margin-top: 0.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: 0.2s;
+    }
+    .whatsapp-btn:hover {
+      background: #128C7E;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Google Maps */
+    .map-section {
+      position: relative;
+      z-index: 10;
+      margin: 2rem 2rem 1rem;
+      background: rgba(8, 35, 14, 0.85);
+      backdrop-filter: blur(4px);
+      border-radius: 48px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .map-preview {
+      background: #1A5F2E;
+      border-radius: 32px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 2px solid #A5F06A;
+      color: #E9FF70;
+    }
+    .map-preview:hover {
+      transform: scale(1.01);
+      border-color: #E9FF70;
+    }
+    .map-preview img {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 24px;
+      margin-top: 0.8rem;
+    }
+
+    /* Footer */
+    .footer {
+      background: rgba(8, 35, 14, 0.85);
+      color: #A5F06A;
+      text-align: center;
+      padding: 1.5rem;
+      margin-top: 2rem;
+      position: relative;
+      z-index: 10;
+    }
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1A5F2E;
+      color: #E9FF70;
+      padding: 0.7rem 1.5rem;
+      border-radius: 60px;
+      z-index: 2500;
+      opacity: 0;
+      transition: 0.2s;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: white;
+      grid-column: 1 / -1;
+    }
+    @media (max-width: 700px) {
+      .header { padding: 0.8rem 1rem; }
+      .products-grid { gap: 1rem; }
+      .hero h2 { font-size: 1.8rem; }
+      .products-section { padding: 0 1rem; }
+      .map-section { margin: 1rem; }
+      .categories-section { padding: 0 1rem; }
+      .cat-btn { padding: 0.4rem 1rem; font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <h1>KOMI LOCAL <i class="fas fa-leaf"></i></h1>
+    <span>Niamey</span>
+  </div>
+  <div class="cart-icon" id="cartBtn">
+    <i class="fas fa-shopping-bag"></i>
+    <span class="cart-count" id="cartCount">0</span>
+    <span class="cart-preview" id="cartTotal">0 CFA</span>
+  </div>
+</div>
+
+<div class="hero">
+  <h2>🌿 FOCU D'AGADEZ 🌿</h2>
+  <p>MALOHIYA / CORCHORUS • 100% naturel</p>
+  <div class="contact-badge">
+    <i class="fab fa-whatsapp"></i> 90 28 06 03
+    <i class="fas fa-phone-alt"></i> 81 46 13 33
+  </div>
+</div>
+
+<!-- Catégories -->
+<div class="categories-section">
+  <div class="categories-wrapper" id="categoriesContainer">
+    <button class="cat-btn active" data-cat="all"><i class="fas fa-th-large"></i> Tous</button>
+    <button class="cat-btn" data-cat="alimentation"><i class="fas fa-utensils"></i> Alimentation</button>
+    <button class="cat-btn" data-cat="ingredients"><i class="fas fa-seedling"></i> Ingrédients</button>
+    <button class="cat-btn" data-cat="fourniture"><i class="fas fa-boxes"></i> Fourniture</button>
+  </div>
+</div>
+
+<section class="products-section">
+  <div class="products-grid" id="productsGrid">
+    <div class="empty-state"><i class="fas fa-spinner fa-pulse fa-2x"></i><br>Chargement des produits...</div>
+  </div>
+</section>
+
+<div class="map-section">
+  <div class="map-preview" id="mapBtn">
+    <i class="fas fa-map-marker-alt"></i> 📍 Notre boutique à Niamey - Plateau
+    <img src="https://maps.googleapis.com/maps/api/staticmap?center=Niamey,Niger&zoom=13&size=600x250&markers=color:green%7CNiamey&key=AIzaSyC458Jy-21YTXBsO6ARmbPlfkC_QBGqwQg" alt="Aperçu carte" onerror="this.src='https://placehold.co/600x250?text=KOMI+LOCAL+Niamey'">
+    <p style="font-size:0.7rem; margin-top:0.5rem;"><i class="fas fa-expand-alt"></i> Cliquez pour ouvrir en grand</p>
+  </div>
+</div>
+
+<footer class="footer">
+  <p><i class="fas fa-map-marker-alt"></i> Niamey - Niger | Artisanat & Produits Locaux</p>
+  <p style="font-size:0.7rem; margin-top:0.5rem;">🌱 Livraison disponible à Niamey | Paiement à la livraison</p>
+  <p style="font-size:0.7rem;">Secure by Firebase Realtime Database</p>
+</footer>
+
+<!-- Overlay image plein écran -->
+<div id="fullscreenOverlay" class="fullscreen-overlay">
+  <button class="close-fullscreen" id="closeFullscreenBtn">&times;</button>
+  <img id="fullscreenImg" class="fullscreen-img" src="" alt="Agrandissement">
+</div>
+
+<!-- Panier -->
+<div id="cartOverlay" class="cart-overlay">
+  <div class="cart-drawer">
+    <div class="cart-header">
+      <h2><i class="fas fa-shopping-cart"></i> Mon panier</h2>
+      <button class="close-cart" id="closeCartBtn">&times;</button>
+    </div>
+    <div class="cart-items" id="cartItemsList">
+      <div style="text-align:center; padding:2rem;">Panier vide</div>
+    </div>
+    <div class="checkout-form">
+      <div class="total-row">
+        <span>Total</span>
+        <span id="cartTotalAmount">0 CFA</span>
+      </div>
+      <input type="text" id="clientName" placeholder="Votre nom complet *">
+      <input type="tel" id="clientPhone" placeholder="Votre numéro WhatsApp *">
+      <textarea id="clientAddress" rows="2" placeholder="Adresse de livraison (Niamey, quartier...)"></textarea>
+      <button id="whatsappSendBtn" class="whatsapp-btn">
+        <i class="fab fa-whatsapp fa-lg"></i> Commander via WhatsApp
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toastMsg" class="toast"></div>
+
+<script>
+  // ==================== CONFIGURATION FIREBASE ====================
+  const firebaseConfig = {
+    apiKey: "AIzaSyC458Jy-21YTXBsO6ARmbPlfkC_QBGqwQg",
+    authDomain: "restaurant-cordon-bleu.firebaseapp.com",
+    databaseURL: "https://restaurant-cordon-bleu-default-rtdb.firebaseio.com",
+    projectId: "restaurant-cordon-bleu",
+    storageBucket: "restaurant-cordon-bleu.firebasestorage.app",
+    messagingSenderId: "425048095776",
+    appId: "1:425048095776:web:31fc485ae1cd2b348f9045"
+  };
+  
+  firebase.initializeApp(firebaseConfig);
+  const database = firebase.database();
+  
+  let products = [];
+  let cart = [];
+  let currentCategory = "all";
+  
+  function showToast(msg) {
+    const toast = document.getElementById('toastMsg');
+    toast.innerText = msg;
+    toast.style.opacity = '1';
+    setTimeout(() => toast.style.opacity = '0', 2500);
+  }
+  
+  // ==================== PANIER ====================
+  function saveCart() {
+    localStorage.setItem('komi_local_cart', JSON.stringify(cart));
+    updateCartUI();
+  }
+  
+  function loadCart() {
+    const stored = localStorage.getItem('komi_local_cart');
+    if (stored) {
+      try { cart = JSON.parse(stored); } catch(e) { cart = []; }
+    } else { cart = []; }
+    updateCartUI();
+  }
+  
+  function updateCartUI() {
+    const totalItems = cart.reduce((acc, i) => acc + i.quantity, 0);
+    const totalPrice = cart.reduce((acc, i) => {
+      const p = products.find(pr => pr.id == i.id);
+      return acc + (p ? p.price * i.quantity : 0);
+    }, 0);
+    document.getElementById('cartCount').innerText = totalItems;
+    document.getElementById('cartTotal').innerText = totalPrice.toLocaleString() + " CFA";
+    document.getElementById('cartTotalAmount').innerText = totalPrice.toLocaleString() + " CFA";
+    renderCartItems();
+  }
+  
+  function renderCartItems() {
+    const container = document.getElementById('cartItemsList');
+    if (!container) return;
+    if (cart.length === 0) {
+      container.innerHTML = '<div style="text-align:center; padding:2rem;">🌿 Votre panier est vide</div>';
+      return;
+    }
+    let html = '';
+    cart.forEach(item => {
+      const prod = products.find(p => p.id == item.id);
+      if (!prod) return;
+      html += `
+        <div class="cart-item">
+          <img class="cart-item-img" src="${prod.imageUrl}" onerror="this.src='https://placehold.co/60x60'">
+          <div class="cart-item-details">
+            <div class="cart-item-title">${prod.name}</div>
+            <div>${prod.price.toLocaleString()} CFA</div>
+            <div class="qty-control">
+              <button class="qty-btn decr-qty" data-id="${item.id}">-</button>
+              <span>${item.quantity}</span>
+              <button class="qty-btn incr-qty" data-id="${item.id}">+</button>
+              <button class="remove-item" data-id="${item.id}"><i class="fas fa-trash-alt"></i></button>
+            </div>
+          </div>
+          <div style="font-weight:800;">${(prod.price * item.quantity).toLocaleString()} CFA</div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+    
+    document.querySelectorAll('.decr-qty').forEach(btn => {
+      btn.addEventListener('click', () => changeQuantity(btn.dataset.id, -1));
+    });
+    document.querySelectorAll('.incr-qty').forEach(btn => {
+      btn.addEventListener('click', () => changeQuantity(btn.dataset.id, 1));
+    });
+    document.querySelectorAll('.remove-item').forEach(btn => {
+      btn.addEventListener('click', () => removeFromCart(btn.dataset.id));
+    });
+  }
+  
+  function changeQuantity(id, delta) {
+    const idx = cart.findIndex(i => i.id == id);
+    if (idx !== -1) {
+      cart[idx].quantity += delta;
+      if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+      saveCart();
+      updateCartUI();
+      showToast("Panier mis à jour");
+    }
+  }
+  
+  function removeFromCart(id) {
+    cart = cart.filter(i => i.id != id);
+    saveCart();
+    updateCartUI();
+    showToast("Article retiré");
+  }
+  
+  function addToCart(id) {
+    const exists = cart.find(i => i.id == id);
+    if (exists) exists.quantity += 1;
+    else cart.push({ id: id, quantity: 1 });
+    saveCart();
+    updateCartUI();
+    showToast("✨ Ajouté au panier");
+  }
+  
+  // ==================== PRODUITS FIREBASE ====================
+  function loadProducts() {
+    const productsRef = database.ref('produits');
+    productsRef.on('value', (snapshot) => {
+      const data = snapshot.val();
+      if (data && Object.keys(data).length > 0) {
+        products = Object.keys(data).map(key => ({
+          id: key,
+          ...data[key],
+          price: Number(data[key].price),
+          category: data[key].category || "alimentation"
+        }));
+      } else {
+        // Produits de démonstration avec catégories
+        const demoProducts = [
+          { name: "FOCU D'AGADEZ", price: 3500, imageUrl: "https://res.cloudinary.com/DTJBLQ0w3/image/upload/v1/samples/spices", description: "Corchorus / Malohiya 100% naturel", category: "ingredients" },
+          { name: "MALOHIYA PREMIUM", price: 4200, imageUrl: "https://res.cloudinary.com/DTJBLQ0w3/image/upload/v1/samples/vegetables", description: "Feuilles séchées qualité supérieure", category: "ingredients" },
+          { name: "Riz local de la vallée", price: 5500, imageUrl: "https://res.cloudinary.com/DTJBLQ0w3/image/upload/v1/samples/rice", description: "Riz étuvé 100% Niger", category: "alimentation" },
+          { name: "Millet perlé", price: 3200, imageUrl: "https://res.cloudinary.com/DTJBLQ0w3/image/upload/v1/samples/millet", description: "Céréale locale biologique", category: "alimentation" },
+          { name: "Marmite en terre cuite", price: 12500, imageUrl: "https://res.cloudinary.com/DTJBLQ0w3/image/upload/v1/samples/pottery", description: "Artisanat local pour cuisson", category: "fourniture" },
+          { name: "Mortier et pilon", price: 18500, imageUrl: "https://res.cloudinary.com/DTJBLQ0w3/image/upload/v1/samples/mortar", description: "En bois de margousier", category: "fourniture" }
+        ];
+        products = [];
+        demoProducts.forEach(prod => {
+          const newRef = database.ref('produits').push();
+          const prodData = { ...prod, createdAt: new Date().toISOString() };
+          newRef.set(prodData);
+          products.push({ id: newRef.key, ...prodData });
+        });
+      }
+      renderProducts();
+      updateCartUI();
+    });
+  }
+  
+  function renderProducts() {
+    const grid = document.getElementById('productsGrid');
+    if (!grid) return;
+    
+    let filteredProducts = products;
+    if (currentCategory !== "all") {
+      filteredProducts = products.filter(p => p.category === currentCategory);
+    }
+    
+    if (filteredProducts.length === 0) {
+      grid.innerHTML = '<div class="empty-state">🌱 Aucun produit dans cette catégorie</div>';
+      return;
+    }
+    
+    grid.innerHTML = filteredProducts.map(prod => {
+      const categoryLabel = prod.category === "alimentation" ? "🍲 Alimentation" : (prod.category === "ingredients" ? "🌿 Ingrédients" : "📦 Fourniture");
+      return `
+        <div class="product-card" data-id="${prod.id}" data-img="${prod.imageUrl || 'https://placehold.co/400x300'}">
+          <img class="product-img" src="${prod.imageUrl || 'https://placehold.co/400x300'}" alt="${prod.name}" onerror="this.src='https://placehold.co/400x300'">
+          <div class="product-info">
+            <span class="product-cat-tag">${categoryLabel}</span>
+            <div class="product-title">${prod.name}</div>
+            <div class="product-price">${prod.price.toLocaleString()} CFA</div>
+            <div class="product-desc">${prod.description || 'Produit authentique du Niger'}</div>
+            <button class="add-btn" data-id="${prod.id}"><i class="fas fa-cart-plus"></i> Ajouter au panier</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    
+    document.querySelectorAll('.product-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.classList.contains('add-btn') || e.target.closest('.add-btn')) return;
+        const imgUrl = card.dataset.img;
+        openFullscreenImage(imgUrl);
+      });
+    });
+    
+    document.querySelectorAll('.add-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        addToCart(btn.dataset.id);
+      });
+    });
+  }
+  
+  // ==================== CATÉGORIES ====================
+  function setupCategories() {
+    const buttons = document.querySelectorAll('.cat-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCategory = btn.dataset.cat;
+        renderProducts();
+      });
+    });
+  }
+  
+  // ==================== PLEIN ÉCRAN ====================
+  function openFullscreenImage(imgUrl) {
+    const overlay = document.getElementById('fullscreenOverlay');
+    const fullImg = document.getElementById('fullscreenImg');
+    fullImg.src = imgUrl;
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  
+  function closeFullscreen() {
+    const overlay = document.getElementById('fullscreenOverlay');
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  
+  // ==================== COMMANDE WHATSAPP ====================
+  async function sendOrder() {
+    if (cart.length === 0) {
+      showToast("🛒 Votre panier est vide");
+      return;
+    }
+    const clientName = document.getElementById('clientName').value.trim();
+    const clientPhone = document.getElementById('clientPhone').value.trim();
+    const clientAddress = document.getElementById('clientAddress').value.trim();
+    
+    if (!clientName || !clientPhone) {
+      showToast("Veuillez entrer votre nom et numéro de téléphone");
+      return;
+    }
+    
+    let total = 0;
+    let itemsList = "";
+    const itemsDetail = [];
+    
+    cart.forEach(item => {
+      const prod = products.find(p => p.id == item.id);
+      if (prod) {
+        const subtotal = prod.price * item.quantity;
+        total += subtotal;
+        itemsList += `- ${item.quantity}x ${prod.name} → ${subtotal.toLocaleString()} CFA%0A`;
+        itemsDetail.push({ name: prod.name, quantity: item.quantity, price: prod.price });
+      }
+    });
+    
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('fr-FR');
+    const timeStr = now.toLocaleTimeString('fr-FR');
+    
+    const message = `🌿 *COMMANDE KOMI LOCAL* 🌿%0A%0A👤 *Client* : ${clientName}%0A📱 *Téléphone* : ${clientPhone}%0A📍 *Adresse* : ${clientAddress || "À préciser"}%0A📅 *Date* : ${dateStr} à ${timeStr}%0A%0A🛒 *Détail de la commande* :%0A${itemsList}%0A💰 *Total* : ${total.toLocaleString()} CFA%0A%0A🙏 Merci pour votre commande !`;
+    
+    const commandeRef = database.ref('commandes').push();
+    await commandeRef.set({
+      clientName: clientName,
+      clientPhone: clientPhone,
+      clientAddress: clientAddress,
+      items: itemsDetail,
+      total: total,
+      itemsCount: cart.reduce((acc, i) => acc + i.quantity, 0),
+      status: "en_attente",
+      createdAt: now.toISOString(),
+      date: dateStr,
+      time: timeStr
+    });
+    
+    window.open(`https://wa.me/22790280603?text=${encodeURIComponent(message)}`, '_blank');
+    
+    cart = [];
+    saveCart();
+    updateCartUI();
+    showToast("✅ Commande envoyée avec succès !");
+    
+    document.getElementById('clientName').value = '';
+    document.getElementById('clientPhone').value = '';
+    document.getElementById('clientAddress').value = '';
+  }
+  
+  // ==================== GOOGLE MAPS ====================
+  function openMapFullscreen() {
+    window.open('https://www.google.com/maps?q=Niamey,Niger', '_blank');
+  }
+  
+  // ==================== INITIALISATION ====================
+  document.getElementById('cartBtn').addEventListener('click', () => {
+    document.getElementById('cartOverlay').classList.add('open');
+  });
+  document.getElementById('closeCartBtn').addEventListener('click', () => {
+    document.getElementById('cartOverlay').classList.remove('open');
+  });
+  document.getElementById('whatsappSendBtn').addEventListener('click', sendOrder);
+  document.getElementById('mapBtn').addEventListener('click', openMapFullscreen);
+  document.getElementById('closeFullscreenBtn').addEventListener('click', closeFullscreen);
+  document.getElementById('fullscreenOverlay').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('fullscreenOverlay')) closeFullscreen();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('fullscreenOverlay').classList.contains('open')) {
+      closeFullscreen();
+    }
+  });
+  
+  loadProducts();
+  loadCart();
+  setupCategories();
+</script>
+</body>
+</html>
